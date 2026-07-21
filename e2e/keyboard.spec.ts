@@ -33,7 +33,10 @@ test.describe('Keyboard Navigation', () => {
   })
 
   test('escape closes modals', async ({ page }) => {
-    await page.getByRole('button', { name: /new game/i }).first().click()
+    await page
+      .getByRole('button', { name: /new game/i })
+      .first()
+      .click()
     await expect(page.getByText('Select Difficulty')).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page.getByText('Select Difficulty')).not.toBeVisible()

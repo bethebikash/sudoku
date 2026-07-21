@@ -20,7 +20,9 @@ function loadTheme(): Theme {
   try {
     const saved = localStorage.getItem('sudoku-theme') as Theme | null
     if (saved && ['light', 'dark', 'system'].includes(saved)) return saved
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
   return 'system'
 }
 
@@ -29,7 +31,11 @@ export const useThemeStore = create<ThemeState>((set) => ({
 
   setTheme: (theme: Theme) => {
     applyTheme(theme)
-    try { localStorage.setItem('sudoku-theme', theme) } catch { /* ignore */ }
+    try {
+      localStorage.setItem('sudoku-theme', theme)
+    } catch {
+      /* ignore */
+    }
     set({ theme })
   },
 }))

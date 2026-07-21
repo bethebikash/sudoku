@@ -84,7 +84,19 @@ export function useKeyboardNavigation() {
           break
       }
     },
-    [selectCell, enterValue, deleteValue, togglePause, toggleNotesMode, undo, redo, giveHint, selectedCell, isPlaying, isPaused]
+    [
+      selectCell,
+      enterValue,
+      deleteValue,
+      togglePause,
+      toggleNotesMode,
+      undo,
+      redo,
+      giveHint,
+      selectedCell,
+      isPlaying,
+      isPaused,
+    ],
   )
 
   useEffect(() => {

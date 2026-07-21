@@ -22,7 +22,10 @@ export const SettingsModal = memo(function SettingsModal({ isOpen, onClose }: Se
       role="dialog"
       aria-modal="true"
     >
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm animate-fade-in" onClick={onClose} />
+      <div
+        className="absolute inset-0 bg-black/40 backdrop-blur-sm animate-fade-in"
+        onClick={onClose}
+      />
       <div className="relative bg-surface rounded-2xl shadow-xl p-6 sm:p-8 max-w-sm w-full animate-slide-up">
         <div className="flex items-center justify-center gap-2 mb-4">
           <Settings className="w-5 h-5 text-text-muted" />
@@ -31,7 +34,9 @@ export const SettingsModal = memo(function SettingsModal({ isOpen, onClose }: Se
 
         <div className="space-y-4 mb-4">
           <div>
-            <label className="block text-sm font-medium text-text-primary mb-1.5">Max Mistakes</label>
+            <label className="block text-sm font-medium text-text-primary mb-1.5">
+              Max Mistakes
+            </label>
             <div className="flex gap-2">
               {[3, 5, 0].map((val) => (
                 <button

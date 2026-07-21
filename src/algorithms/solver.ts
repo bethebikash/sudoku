@@ -49,32 +49,3 @@ function shuffleArray<T>(array: T[]): T[] {
   }
   return shuffled
 }
-
-export function countSolutions(
-  board: Board,
-  limit: number = 2
-): number {
-  let count = 0
-
-  function solve(b: Board): boolean {
-    for (let row = 0; row < BOARD_SIZE; row++) {
-      for (let col = 0; col < BOARD_SIZE; col++) {
-        if (b[row]?.[col] === null) {
-          for (let num = 1; num <= 9; num++) {
-            if (isValidPlacement(b, row, col, num)) {
-              b[row]![col] = num
-              if (solve(b)) return true
-              b[row]![col] = null
-            }
-          }
-          return false
-        }
-      }
-    }
-    count++
-    return count >= limit
-  }
-
-  solve(cloneBoardValues(board))
-  return count
-}

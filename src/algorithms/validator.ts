@@ -4,9 +4,7 @@ import { BOARD_SIZE } from '../constants'
 type Board = CellValue[][]
 
 export function createEmptyBoard(): Board {
-  return Array.from({ length: BOARD_SIZE }, () =>
-    Array.from({ length: BOARD_SIZE }, () => null)
-  )
+  return Array.from({ length: BOARD_SIZE }, () => Array.from({ length: BOARD_SIZE }, () => null))
 }
 
 export function cloneBoard(board: Board): Board {
@@ -21,11 +19,7 @@ export function getCol(board: Board, col: number): CellValue[] {
   return board.map((row) => row[col] ?? null)
 }
 
-export function getBox(
-  board: Board,
-  row: number,
-  col: number
-): CellValue[] {
+export function getBox(board: Board, row: number, col: number): CellValue[] {
   const startRow = Math.floor(row / 3) * 3
   const startCol = Math.floor(col / 3) * 3
   const values: CellValue[] = []
@@ -37,12 +31,7 @@ export function getBox(
   return values
 }
 
-export function isValidPlacement(
-  board: Board,
-  row: number,
-  col: number,
-  value: number
-): boolean {
+export function isValidPlacement(board: Board, row: number, col: number, value: number): boolean {
   const rowValues = getRow(board, row)
   const colValues = getCol(board, col)
   const boxValues = getBox(board, row, col)

@@ -21,14 +21,18 @@ function loadSettings(): Partial<Settings> {
   try {
     const raw = localStorage.getItem('sudoku-settings')
     if (raw) return JSON.parse(raw)
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
   return {}
 }
 
 function persistSettings(state: Settings) {
   try {
     localStorage.setItem('sudoku-settings', JSON.stringify(state))
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 }
 
 const saved = loadSettings()

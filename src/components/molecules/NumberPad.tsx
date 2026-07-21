@@ -28,7 +28,7 @@ export const NumberPad = memo(function NumberPad() {
       if (!isPlaying || isPaused || isGameComplete || isGameOver) return
       enterValue(num)
     },
-    [enterValue, isPlaying, isPaused, isGameComplete, isGameOver]
+    [enterValue, isPlaying, isPaused, isGameComplete, isGameOver],
   )
 
   return (
@@ -38,12 +38,7 @@ export const NumberPad = memo(function NumberPad() {
       aria-label="Number pad"
     >
       {counts.map((count, i) => (
-        <NumberButton
-          key={i + 1}
-          number={i + 1}
-          count={count}
-          onPress={handlePress}
-        />
+        <NumberButton key={i + 1} number={i + 1} count={count} onPress={handlePress} />
       ))}
     </div>
   )

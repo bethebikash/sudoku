@@ -16,6 +16,8 @@ A production-quality Sudoku web application built with React, TypeScript, and mo
 - **Game persistence** — resume where you left off on reload
 - **Keyboard navigation** — arrows, numbers, delete, shortcuts
 - **ARIA accessibility** — screen reader compatible
+- **Error boundary** — graceful crash recovery
+- **Confetti animation** on puzzle completion
 
 ## Tech Stack
 
@@ -26,6 +28,7 @@ A production-quality Sudoku web application built with React, TypeScript, and mo
 - **Lucide React** for icons
 - **Vitest + React Testing Library** for unit tests (74 tests)
 - **Playwright** for E2E tests
+- **Prettier** for code formatting
 
 ## Getting Started
 
@@ -59,19 +62,38 @@ npm run test:e2e
 npm run test:e2e:ui
 ```
 
+## Code Quality
+
+```bash
+# Lint with oxlint
+npm run lint
+
+# Format with prettier
+npm run format
+
+# Check formatting
+npm run format:check
+```
+
 ## Project Structure
 
 ```
 src/
   algorithms/        # Sudoku generation, solving, validation (from scratch)
+    __tests__/       # Algorithm unit tests
   components/
-    atoms/           # Button, Cell, Modal
+    atoms/           # Button, Cell, Modal, NumberButton
     molecules/       # DifficultySelector, GameInfo, NumberPad, StatsModal, SettingsModal
     organisms/       # Board, GameControls, Header
+    __tests__/       # Component unit tests
+    Confetti.tsx     # Canvas confetti animation
+    ErrorBoundary.tsx # React error boundary
   constants/         # Board size, difficulty configs
   hooks/             # useTimer, useGameTimer, useKeyboardNavigation
   pages/             # GamePage
   store/             # Zustand stores (gameStore, uiStore, statsStore, themeStore, settingsStore)
+    __tests__/       # Store unit tests
+    gameHelpers.ts   # Shared utilities and persistence
   styles/            # Tailwind CSS theme with dark mode
   test/              # Test setup
   types/             # TypeScript type definitions
@@ -79,17 +101,17 @@ src/
 
 ## Keyboard Shortcuts
 
-| Key | Action |
-|-----|--------|
-| Arrow keys | Move cell selection |
-| 1-9 | Enter number in selected cell |
-| Delete/Backspace | Clear cell |
-| N | Toggle notes mode |
-| H | Give hint |
-| P | Pause/Resume |
-| Escape | Close modals |
-| Ctrl+Z | Undo |
-| Ctrl+Y / Ctrl+Shift+Z | Redo |
+| Key                   | Action                        |
+| --------------------- | ----------------------------- |
+| Arrow keys            | Move cell selection           |
+| 1-9                   | Enter number in selected cell |
+| Delete/Backspace      | Clear cell                    |
+| N                     | Toggle notes mode             |
+| H                     | Give hint                     |
+| P                     | Pause/Resume                  |
+| Escape                | Close modals                  |
+| Ctrl+Z                | Undo                          |
+| Ctrl+Y / Ctrl+Shift+Z | Redo                          |
 
 ## License
 

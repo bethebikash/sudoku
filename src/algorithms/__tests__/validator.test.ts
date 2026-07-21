@@ -100,7 +100,7 @@ describe('validator', () => {
       const board = createEmptyBoard()
       for (let r = 0; r < 9; r++) {
         for (let c = 0; c < 9; c++) {
-          board[r]![c] = (r * 9 + c) % 9 + 1
+          board[r]![c] = ((r * 9 + c) % 9) + 1
         }
       }
       expect(isBoardComplete(board)).toBe(true)

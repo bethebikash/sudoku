@@ -1,40 +1,15 @@
 import { create } from 'zustand'
-import type { Board, Difficulty, GameState, Position } from '../types/sudoku'
+import type { Difficulty, GameState, Position } from '../types/sudoku'
 import { generatePuzzle, getDailySeed } from '../algorithms/generator'
 import { isBoardComplete } from '../algorithms/validator'
 import { MAX_MISTAKES } from '../constants'
-
-function puzzleToBoard(puzzle: (number | null)[][]): Board {
-  return puzzle.map((row) =>
-    row.map((val) => ({
-      value: val,
-      isGiven: val !== null,
-      isError: false,
-      notes: [],
-    }))
-  )
-}
-
-function removeNoteFromPeers(board: Board, row: number, col: number, value: number): Board {
-  return board.map((r, ri) =>
-    r.map((c, ci) => {
-      if (ri === row && ci === col) return c
-      const sameRow = ri === row
-      const sameCol = ci === col
-      const sameBox =
-        Math.floor(ri / 3) === Math.floor(row / 3) &&
-        Math.floor(ci / 3) === Math.floor(col / 3)
-      if ((sameRow || sameCol || sameBox) && c.notes.includes(value)) {
-        return { ...c, notes: c.notes.filter((n) => n !== value) }
-      }
-      return c
-    })
-  )
-}
-
-interface HistoryEntry {
-  board: Board
-}
+import {
+  puzzleToBoard,
+  removeNoteFromPeers,
+  loadPersistedGame,
+  clearPersistedGame,
+} from './gameHelpers'
+import type { HistoryEntry, PersistedGame } from './gameHelpers'
 
 interface GameStore extends GameState {
   history: HistoryEntry[]
@@ -60,34 +35,23 @@ interface GameStore extends GameState {
 let lastPuzzle: (number | null)[][] | null = null
 let lastSolution: number[][] | null = null
 
-interface PersistedGame {
-  board: Board
-  solution: number[][]
-  difficulty: Difficulty
-  mistakes: number
-  maxMistakes: number
-  isGameComplete: boolean
-  isGameOver: boolean
-  isPaused: boolean
-  isPlaying: boolean
-  isSolved: boolean
-  isNotesMode: boolean
-  hintsUsed: number
-  history: HistoryEntry[]
-  historyIndex: number
-  elapsedMs: number
-}
-
-function loadPersistedGame(): PersistedGame | null {
+function readMaxMistakesSetting(): number {
   try {
-    const raw = localStorage.getItem('sudoku-game')
-    if (raw) return JSON.parse(raw)
-  } catch { /* ignore */ }
-  return null
+    const settings = JSON.parse(localStorage.getItem('sudoku-settings') ?? '{}')
+    if (settings.maxMistakes !== undefined) return settings.maxMistakes
+  } catch {
+    /* ignore */
+  }
+  return MAX_MISTAKES
 }
 
-function clearPersistedGame() {
-  try { localStorage.removeItem('sudoku-game') } catch { /* ignore */ }
+function readAutoRemoveNotesSetting(): boolean {
+  try {
+    const settings = JSON.parse(localStorage.getItem('sudoku-settings') ?? '{}')
+    return settings.autoRemoveNotes !== false
+  } catch {
+    return true
+  }
 }
 
 export const useGameStore = create<GameStore>((set, get) => ({
@@ -112,18 +76,13 @@ export const useGameStore = create<GameStore>((set, get) => ({
     lastPuzzle = puzzle
     lastSolution = solution
     const board = puzzleToBoard(puzzle)
-    let maxMistakes = MAX_MISTAKES
-    try {
-      const settings = JSON.parse(localStorage.getItem('sudoku-settings') ?? '{}')
-      if (settings.maxMistakes !== undefined) maxMistakes = settings.maxMistakes
-    } catch { /* ignore */ }
     set({
       board,
       solution,
       selectedCell: null,
       difficulty,
       mistakes: 0,
-      maxMistakes,
+      maxMistakes: readMaxMistakesSetting(),
       isGameComplete: false,
       isGameOver: false,
       isPaused: false,
@@ -142,18 +101,13 @@ export const useGameStore = create<GameStore>((set, get) => ({
     lastPuzzle = puzzle
     lastSolution = solution
     const board = puzzleToBoard(puzzle)
-    let maxMistakes = MAX_MISTAKES
-    try {
-      const settings = JSON.parse(localStorage.getItem('sudoku-settings') ?? '{}')
-      if (settings.maxMistakes !== undefined) maxMistakes = settings.maxMistakes
-    } catch { /* ignore */ }
     set({
       board,
       solution,
       selectedCell: null,
       difficulty: 'medium',
       mistakes: 0,
-      maxMistakes,
+      maxMistakes: readMaxMistakesSetting(),
       isGameComplete: false,
       isGameOver: false,
       isPaused: false,
@@ -215,7 +169,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
           isGiven: true,
           isError: false,
           notes: [],
-        }))
+        })),
       ),
       selectedCell: null,
       isGameComplete: false,
@@ -232,7 +186,18 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   enterValue: (value: number) => {
-    const { board, selectedCell, solution, mistakes, isGameComplete, isGameOver, isPaused, isNotesMode, history, historyIndex } = get()
+    const {
+      board,
+      selectedCell,
+      solution,
+      mistakes,
+      isGameComplete,
+      isGameOver,
+      isPaused,
+      isNotesMode,
+      history,
+      historyIndex,
+    } = get()
     if (!selectedCell || isGameComplete || isGameOver || isPaused) return
 
     const { row, col } = selectedCell
@@ -247,16 +212,14 @@ export const useGameStore = create<GameStore>((set, get) => ({
           if (ri === row && ci === col) {
             return {
               ...c,
-              notes: hasNote
-                ? c.notes.filter((n) => n !== value)
-                : [...c.notes, value],
+              notes: hasNote ? c.notes.filter((n) => n !== value) : [...c.notes, value],
             }
           }
           return c
-        })
+        }),
       )
       const truncated = history.slice(0, historyIndex + 1)
-      const newHistory = [...truncated, { board: newBoard, mistakes }]
+      const newHistory = [...truncated, { board: newBoard }]
       set({ board: newBoard, history: newHistory, historyIndex: newHistory.length - 1 })
       return
     }
@@ -271,25 +234,16 @@ export const useGameStore = create<GameStore>((set, get) => ({
           return { ...c, value, isError, notes: [] }
         }
         return c
-      })
+      }),
     )
 
-    if (!isError) {
-      try {
-        const settings = JSON.parse(localStorage.getItem('sudoku-settings') ?? '{}')
-        if (settings.autoRemoveNotes !== false) {
-          newBoard = removeNoteFromPeers(newBoard, row, col, value)
-        }
-      } catch {
-        newBoard = removeNoteFromPeers(newBoard, row, col, value)
-      }
+    if (!isError && readAutoRemoveNotesSetting()) {
+      newBoard = removeNoteFromPeers(newBoard, row, col, value)
     }
 
     const newMistakes = isError ? mistakes + 1 : mistakes
     const gameOver = newMistakes >= MAX_MISTAKES
-    const isComplete = !gameOver && isBoardComplete(
-      newBoard.map((r) => r.map((c) => c.value))
-    )
+    const isComplete = !gameOver && isBoardComplete(newBoard.map((r) => r.map((c) => c.value)))
 
     const truncated = history.slice(0, historyIndex + 1)
     const newHistory = [...truncated, { board: newBoard }]
@@ -305,7 +259,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   deleteValue: () => {
-    const { board, selectedCell, isGameComplete, isGameOver, isPaused, history, historyIndex } = get()
+    const { board, selectedCell, isGameComplete, isGameOver, isPaused, history, historyIndex } =
+      get()
     if (!selectedCell || isGameComplete || isGameOver || isPaused) return
 
     const { row, col } = selectedCell
@@ -318,7 +273,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
           return { ...c, value: null, isError: false, notes: [] }
         }
         return c
-      })
+      }),
     )
 
     const truncated = history.slice(0, historyIndex + 1)
@@ -332,11 +287,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const newIndex = historyIndex - 1
     const entry = history[newIndex]
     if (!entry) return
-    set({
-      board: entry.board,
-      historyIndex: newIndex,
-      selectedCell: null,
-    })
+    set({ board: entry.board, historyIndex: newIndex, selectedCell: null })
   },
 
   redo: () => {
@@ -345,15 +296,20 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const newIndex = historyIndex + 1
     const entry = history[newIndex]
     if (!entry) return
-    set({
-      board: entry.board,
-      historyIndex: newIndex,
-      selectedCell: null,
-    })
+    set({ board: entry.board, historyIndex: newIndex, selectedCell: null })
   },
 
   giveHint: () => {
-    const { board, solution, isGameComplete, isGameOver, isPaused, history, historyIndex, hintsUsed } = get()
+    const {
+      board,
+      solution,
+      isGameComplete,
+      isGameOver,
+      isPaused,
+      history,
+      historyIndex,
+      hintsUsed,
+    } = get()
     if (isGameComplete || isGameOver || isPaused) return
 
     const emptyCells: { row: number; col: number }[] = []
@@ -376,11 +332,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
           return { ...c, value: correctValue, isError: false, notes: [] }
         }
         return c
-      })
+      }),
     )
 
-    const newBoardValues = newBoard.map((r) => r.map((c) => c.value))
-    const isComplete = isBoardComplete(newBoardValues)
+    const isComplete = isBoardComplete(newBoard.map((r) => r.map((c) => c.value)))
 
     const truncated = history.slice(0, historyIndex + 1)
     const newHistory = [...truncated, { board: newBoard }]

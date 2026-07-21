@@ -66,7 +66,7 @@ describe('gameStore', () => {
     const firstNonGiven = findEmptyCell(useGameStore.getState().board)
     if (firstNonGiven) {
       useGameStore.getState().selectCell(firstNonGiven)
-      const wrongValue = ((solution[firstNonGiven.row]![firstNonGiven.col]! % 9) + 1)
+      const wrongValue = (solution[firstNonGiven.row]![firstNonGiven.col]! % 9) + 1
       useGameStore.getState().enterValue(wrongValue)
       expect(useGameStore.getState().mistakes).toBe(1)
     }
@@ -80,7 +80,7 @@ describe('gameStore', () => {
       const cell = emptyCells[i]!
       const solution = useGameStore.getState().solution
       useGameStore.getState().selectCell(cell)
-      const wrongValue = ((solution[cell.row]![cell.col]! % 9) + 1)
+      const wrongValue = (solution[cell.row]![cell.col]! % 9) + 1
       useGameStore.getState().enterValue(wrongValue)
     }
 
@@ -217,7 +217,7 @@ describe('gameStore', () => {
     const hintCell = useGameStore.getState().selectedCell
     if (hintCell) {
       expect(useGameStore.getState().board[hintCell.row]![hintCell.col]!.value).toBe(
-        solution[hintCell.row]![hintCell.col]
+        solution[hintCell.row]![hintCell.col],
       )
     }
   })
@@ -245,7 +245,10 @@ function findGivenCell(board: ReturnType<typeof useGameStore.getState>['board'])
   return null
 }
 
-function findAllEmptyCells(board: ReturnType<typeof useGameStore.getState>['board'], count: number) {
+function findAllEmptyCells(
+  board: ReturnType<typeof useGameStore.getState>['board'],
+  count: number,
+) {
   const cells: { row: number; col: number }[] = []
   for (let r = 0; r < 9; r++) {
     for (let c = 0; c < 9; c++) {

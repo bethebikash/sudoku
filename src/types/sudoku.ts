@@ -9,8 +9,6 @@ export interface Cell {
 
 export type Board = Cell[][]
 
-export type Puzzle = (number | null)[][]
-
 export type Difficulty = 'easy' | 'medium' | 'hard' | 'expert'
 
 export interface Position {

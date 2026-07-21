@@ -28,9 +28,10 @@ export const NumberButton = memo(function NumberButton({
         rounded-lg
         font-semibold text-lg
         transition-all duration-150
-        ${isExhausted
-          ? 'bg-surface-dark text-text-muted cursor-not-allowed opacity-40'
-          : 'bg-surface text-text-primary hover:bg-primary-100 active:scale-95 cursor-pointer shadow-sm hover:shadow-md'
+        ${
+          isExhausted
+            ? 'bg-surface-dark text-text-muted cursor-not-allowed opacity-40'
+            : 'bg-surface text-text-primary hover:bg-primary-100 active:scale-95 cursor-pointer shadow-sm hover:shadow-md'
         }
         focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1
       `}

@@ -73,13 +73,11 @@ export const Board = memo(function Board() {
               value={board[row]![col]!.value}
               isGiven={board[row]![col]!.isGiven}
               isError={board[row]![col]!.isError}
-              isSelected={
-                selectedCell?.row === row && selectedCell?.col === col
-              }
+              isSelected={selectedCell?.row === row && selectedCell?.col === col}
               isHighlighted={highlightedCells.has(key)}
               isMatching={matchingValues.has(key)}
               notes={board[row]![col]!.notes}
-            />
+            />,
           )
         }
       }
@@ -89,17 +87,10 @@ export const Board = memo(function Board() {
 
   return (
     <div className="max-w-[468px] mx-auto animate-fade-in">
-      <div
-        className="bg-board-border p-[2px] shadow-lg"
-        role="grid"
-        aria-label="Sudoku board"
-      >
+      <div className="bg-board-border p-[2px] shadow-lg" role="grid" aria-label="Sudoku board">
         <div className="grid grid-cols-3 gap-[2px]">
           {boxes.map((boxCells, i) => (
-            <div
-              key={i}
-              className="grid grid-cols-3 gap-[1px] bg-board-border"
-            >
+            <div key={i} className="grid grid-cols-3 gap-[1px] bg-board-border">
               {boxCells}
             </div>
           ))}

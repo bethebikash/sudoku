@@ -44,7 +44,10 @@ test.describe('Sudoku Game', () => {
 
     const emptyCell = page.getByRole('button', { name: /empty/ }).first()
     await emptyCell.click()
-    await page.getByRole('group', { name: /number pad/i }).getByRole('button', { name: /^Number 1/ }).click()
+    await page
+      .getByRole('group', { name: /number pad/i })
+      .getByRole('button', { name: /^Number 1/ })
+      .click()
 
     await expect(emptyCell).not.toHaveAttribute('aria-label', /empty/)
   })

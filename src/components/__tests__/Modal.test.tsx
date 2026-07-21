@@ -7,7 +7,7 @@ describe('Modal', () => {
     render(
       <Modal isOpen={false} onClose={vi.fn()}>
         <p>Modal content</p>
-      </Modal>
+      </Modal>,
     )
     expect(screen.queryByText('Modal content')).not.toBeInTheDocument()
   })
@@ -16,7 +16,7 @@ describe('Modal', () => {
     render(
       <Modal isOpen={true} onClose={vi.fn()}>
         <p>Modal content</p>
-      </Modal>
+      </Modal>,
     )
     expect(screen.getByText('Modal content')).toBeInTheDocument()
   })
@@ -26,7 +26,7 @@ describe('Modal', () => {
     render(
       <Modal isOpen={true} onClose={onClose}>
         <p>Content</p>
-      </Modal>
+      </Modal>,
     )
     fireEvent.click(screen.getByRole('dialog').firstChild as Element)
     expect(onClose).toHaveBeenCalled()

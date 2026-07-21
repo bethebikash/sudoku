@@ -34,7 +34,10 @@ export const StatsModal = memo(function StatsModal({ isOpen, onClose }: StatsMod
       role="dialog"
       aria-modal="true"
     >
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm animate-fade-in" onClick={onClose} />
+      <div
+        className="absolute inset-0 bg-black/40 backdrop-blur-sm animate-fade-in"
+        onClick={onClose}
+      />
       <div className="relative bg-surface rounded-2xl shadow-xl p-6 sm:p-8 max-w-sm w-full animate-slide-up">
         <div className="flex items-center justify-center gap-2 mb-4">
           <Trophy className="w-5 h-5 text-warning" />
@@ -51,7 +54,9 @@ export const StatsModal = memo(function StatsModal({ isOpen, onClose }: StatsMod
             <p className="text-xs text-text-muted">Won</p>
           </div>
           <div className="text-center">
-            <p className="text-2xl font-bold text-primary">{totalPlayed > 0 ? Math.round((totalWon / totalPlayed) * 100) : 0}%</p>
+            <p className="text-2xl font-bold text-primary">
+              {totalPlayed > 0 ? Math.round((totalWon / totalPlayed) * 100) : 0}%
+            </p>
             <p className="text-xs text-text-muted">Win Rate</p>
           </div>
         </div>
@@ -71,10 +76,17 @@ export const StatsModal = memo(function StatsModal({ isOpen, onClose }: StatsMod
           {difficulties.map((diff) => {
             const stats = byDifficulty[diff]
             return (
-              <div key={diff} className="flex items-center justify-between text-sm py-1.5 border-b border-border last:border-0">
-                <span className="font-medium text-text-primary">{DIFFICULTY_CONFIG[diff].label}</span>
+              <div
+                key={diff}
+                className="flex items-center justify-between text-sm py-1.5 border-b border-border last:border-0"
+              >
+                <span className="font-medium text-text-primary">
+                  {DIFFICULTY_CONFIG[diff].label}
+                </span>
                 <div className="flex items-center gap-4 text-text-secondary">
-                  <span>{stats.won}/{stats.played}</span>
+                  <span>
+                    {stats.won}/{stats.played}
+                  </span>
                   <span className="font-mono text-xs">{formatTime(stats.bestTime)}</span>
                 </div>
               </div>

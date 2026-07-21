@@ -14,30 +14,36 @@ import { StatsModal } from '../components/molecules/StatsModal'
 import { SettingsModal } from '../components/molecules/SettingsModal'
 import { Modal } from '../components/atoms/Modal'
 import { DIFFICULTY_CONFIG } from '../constants'
+import { persistGameState, clearPersistedGame } from '../store/gameHelpers'
+import { Confetti } from '../components/Confetti'
 
 function persistCurrentGame(elapsedMs: number) {
   const state = useGameStore.getState()
-  try {
-    if (!state.isPlaying && !state.isPaused && !state.isGameComplete && !state.isGameOver && !state.isSolved) return
-    const data = {
-      board: state.board,
-      solution: state.solution,
-      difficulty: state.difficulty,
-      mistakes: state.mistakes,
-      maxMistakes: state.maxMistakes,
-      isGameComplete: state.isGameComplete,
-      isGameOver: state.isGameOver,
-      isPaused: state.isPaused,
-      isPlaying: state.isPlaying,
-      isSolved: state.isSolved,
-      isNotesMode: state.isNotesMode,
-      hintsUsed: state.hintsUsed,
-      history: state.history,
-      historyIndex: state.historyIndex,
-      elapsedMs,
-    }
-    localStorage.setItem('sudoku-game', JSON.stringify(data))
-  } catch { /* ignore */ }
+  if (
+    !state.isPlaying &&
+    !state.isPaused &&
+    !state.isGameComplete &&
+    !state.isGameOver &&
+    !state.isSolved
+  )
+    return
+  persistGameState({
+    board: state.board,
+    solution: state.solution,
+    difficulty: state.difficulty,
+    mistakes: state.mistakes,
+    maxMistakes: state.maxMistakes,
+    isGameComplete: state.isGameComplete,
+    isGameOver: state.isGameOver,
+    isPaused: state.isPaused,
+    isPlaying: state.isPlaying,
+    isSolved: state.isSolved,
+    isNotesMode: state.isNotesMode,
+    hintsUsed: state.hintsUsed,
+    history: state.history,
+    historyIndex: state.historyIndex,
+    elapsedMs,
+  })
 }
 
 export function GamePage() {
@@ -115,7 +121,7 @@ export function GamePage() {
     setShowGameOverModal(false)
     setShowSuccessModal(false)
     timer.reset()
-    try { localStorage.removeItem('sudoku-game') } catch { /* ignore */ }
+    clearPersistedGame()
     requestAnimationFrame(() => startNewGame(diff))
   }
 
@@ -123,12 +129,12 @@ export function GamePage() {
     setShowGameOverModal(false)
     setShowSuccessModal(false)
     timer.reset()
-    try { localStorage.removeItem('sudoku-game') } catch { /* ignore */ }
+    clearPersistedGame()
     useGameStore.getState().restartGame()
   }
 
   const handleDailyChallenge = () => {
-    try { localStorage.removeItem('sudoku-game') } catch { /* ignore */ }
+    clearPersistedGame()
     timer.reset()
     requestAnimationFrame(() => useGameStore.getState().startDailyChallenge())
   }
@@ -137,8 +143,12 @@ export function GamePage() {
 
   return (
     <div className="min-h-dvh bg-surface-dim">
+      <Confetti active={isGameComplete} />
       <div className="w-full max-w-lg mx-auto px-4 sm:px-6 pb-8">
-        <Header onStatsClick={() => setShowStatsModal(true)} onSettingsClick={() => setShowSettingsModal(true)} />
+        <Header
+          onStatsClick={() => setShowStatsModal(true)}
+          onSettingsClick={() => setShowSettingsModal(true)}
+        />
 
         <div className="flex flex-col gap-5">
           <GameInfo
@@ -217,10 +227,16 @@ export function GamePage() {
           <h2 className="text-xl font-bold text-text-primary">Congratulations!</h2>
           <div className="text-sm text-text-secondary text-center space-y-1">
             <p>
-              You solved the <span className="capitalize font-medium">{DIFFICULTY_CONFIG[difficulty].label}</span> puzzle!
+              You solved the{' '}
+              <span className="capitalize font-medium">{DIFFICULTY_CONFIG[difficulty].label}</span>{' '}
+              puzzle!
             </p>
-            <p>Time: <span className="font-mono font-medium">{timer.formatted}</span></p>
-            <p>Mistakes: <span className="font-medium">{mistakes}</span></p>
+            <p>
+              Time: <span className="font-mono font-medium">{timer.formatted}</span>
+            </p>
+            <p>
+              Mistakes: <span className="font-medium">{mistakes}</span>
+            </p>
           </div>
           <div className="flex gap-3 mt-2">
             <button

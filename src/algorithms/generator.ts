@@ -5,7 +5,7 @@ import { createEmptyBoard, isValidPlacement } from './validator'
 
 type Board = CellValue[][]
 
-export interface GeneratedPuzzle {
+interface GeneratedPuzzle {
   puzzle: Board
   solution: number[][]
 }

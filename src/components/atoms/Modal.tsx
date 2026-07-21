@@ -6,16 +6,12 @@ interface ModalProps {
   children: React.ReactNode
 }
 
-export const Modal = memo(function Modal({
-  isOpen,
-  onClose,
-  children,
-}: ModalProps) {
+export const Modal = memo(function Modal({ isOpen, onClose, children }: ModalProps) {
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     },
-    [onClose]
+    [onClose],
   )
 
   useEffect(() => {

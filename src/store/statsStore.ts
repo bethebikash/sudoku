@@ -31,15 +31,19 @@ function loadStats(): Partial<StatsState> {
   try {
     const raw = localStorage.getItem('sudoku-stats')
     if (raw) return JSON.parse(raw)
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
   return {}
 }
 
 function persistStats(state: StatsState) {
   try {
-    const { recordWin, recordLoss, resetStats, ...data } = state
+    const { recordWin: _, recordLoss: _2, resetStats: _3, ...data } = state
     localStorage.setItem('sudoku-stats', JSON.stringify(data))
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 }
 
 const saved = loadStats()

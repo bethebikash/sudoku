@@ -16,7 +16,7 @@ export const DifficultySelector = memo(function DifficultySelector({
     (difficulty: Difficulty) => {
       onSelect(difficulty)
     },
-    [onSelect]
+    [onSelect],
   )
 
   return (
@@ -31,7 +31,9 @@ export const DifficultySelector = memo(function DifficultySelector({
             onClick={() => handleSelect(difficulty)}
             className="flex flex-col items-center py-4"
           >
-            <span className="text-base font-semibold capitalize">{DIFFICULTY_CONFIG[difficulty].label}</span>
+            <span className="text-base font-semibold capitalize">
+              {DIFFICULTY_CONFIG[difficulty].label}
+            </span>
             <span className="text-xs text-text-muted mt-1">
               {difficulty === 'easy' && '35 cells removed'}
               {difficulty === 'medium' && '45 cells removed'}

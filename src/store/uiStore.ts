@@ -26,5 +26,11 @@ export const useUIStore = create<UIState>((set) => ({
   setShowStatsModal: (show) => set({ showStatsModal: show }),
   setShowSettingsModal: (show) => set({ showSettingsModal: show }),
   closeAllModals: () =>
-    set({ showNewGameModal: false, showGameOverModal: false, showSuccessModal: false, showStatsModal: false, showSettingsModal: false }),
+    set({
+      showNewGameModal: false,
+      showGameOverModal: false,
+      showSuccessModal: false,
+      showStatsModal: false,
+      showSettingsModal: false,
+    }),
 }))
