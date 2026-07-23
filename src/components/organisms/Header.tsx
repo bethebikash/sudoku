@@ -1,8 +1,10 @@
 import { memo } from 'react'
-import { Grid3X3, Trophy, Sun, Moon, Monitor, Settings } from 'lucide-react'
+import { Grid3X3, Trophy, Sun, Moon, Monitor, Settings, Home } from 'lucide-react'
 import { useThemeStore } from '../../store/themeStore'
 
 interface HeaderProps {
+  isPlaying?: boolean
+  onHomeClick?: () => void
   onStatsClick?: () => void
   onSettingsClick?: () => void
 }
@@ -15,7 +17,12 @@ const themeIcons = {
 
 const themeOrder: Array<'light' | 'dark' | 'system'> = ['light', 'dark', 'system']
 
-export const Header = memo(function Header({ onStatsClick, onSettingsClick }: HeaderProps) {
+export const Header = memo(function Header({
+  isPlaying,
+  onHomeClick,
+  onStatsClick,
+  onSettingsClick,
+}: HeaderProps) {
   const theme = useThemeStore((s) => s.theme)
   const setTheme = useThemeStore((s) => s.setTheme)
 
@@ -35,6 +42,15 @@ export const Header = memo(function Header({ onStatsClick, onSettingsClick }: He
         <h1 className="text-xl font-bold text-text-primary tracking-tight">Sudoku</h1>
       </div>
       <div className="flex items-center gap-1">
+        {isPlaying && onHomeClick && (
+          <button
+            onClick={onHomeClick}
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-dark transition-colors"
+            aria-label="Exit to home"
+          >
+            <Home className="w-5 h-5" />
+          </button>
+        )}
         <button
           onClick={cycleTheme}
           className="w-9 h-9 rounded-lg flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-dark transition-colors"

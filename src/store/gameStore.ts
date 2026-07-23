@@ -28,6 +28,7 @@ interface GameStore extends GameState {
   togglePause: () => void
   toggleNotesMode: () => void
   setPlaying: (playing: boolean) => void
+  goIdle: () => void
   restoreGame: () => PersistedGame | null
   clearPersistedGame: () => void
 }
@@ -61,6 +62,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   difficulty: 'easy',
   mistakes: 0,
   maxMistakes: MAX_MISTAKES,
+  isActive: false,
   isGameComplete: false,
   isGameOver: false,
   isPaused: false,
@@ -83,6 +85,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       difficulty,
       mistakes: 0,
       maxMistakes: readMaxMistakesSetting(),
+      isActive: true,
       isGameComplete: false,
       isGameOver: false,
       isPaused: false,
@@ -108,6 +111,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       difficulty: 'medium',
       mistakes: 0,
       maxMistakes: readMaxMistakesSetting(),
+      isActive: true,
       isGameComplete: false,
       isGameOver: false,
       isPaused: false,
@@ -128,6 +132,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
         solution: lastSolution!,
         selectedCell: null,
         mistakes: 0,
+        isActive: true,
         isGameComplete: false,
         isGameOver: false,
         isPaused: false,
@@ -148,6 +153,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
         board,
         selectedCell: null,
         mistakes: 0,
+        isActive: true,
         isGameComplete: false,
         isGameOver: false,
         isSolved: false,
@@ -364,6 +370,24 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ isPlaying: playing })
   },
 
+  goIdle: () => {
+    set({
+      board: [],
+      solution: [],
+      selectedCell: null,
+      isActive: false,
+      isGameComplete: false,
+      isGameOver: false,
+      isPaused: false,
+      isPlaying: false,
+      isSolved: false,
+      isNotesMode: false,
+      hintsUsed: 0,
+      history: [],
+      historyIndex: -1,
+    })
+  },
+
   restoreGame: () => {
     const data = loadPersistedGame()
     if (!data) return null
@@ -376,6 +400,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       difficulty: data.difficulty,
       mistakes: data.mistakes,
       maxMistakes: data.maxMistakes,
+      isActive: true,
       isGameComplete: data.isGameComplete,
       isGameOver: data.isGameOver,
       isPaused: data.isPaused,

@@ -23,6 +23,7 @@ export interface GameState {
   difficulty: Difficulty
   mistakes: number
   maxMistakes: number
+  isActive: boolean
   isGameComplete: boolean
   isGameOver: boolean
   isPaused: boolean

@@ -31,7 +31,7 @@ export const SudokuCell = memo(function SudokuCell({
 
   const { row, col } = position
 
-  let cellBg = 'bg-white'
+  let cellBg = 'bg-cell-default'
   if (isError && value !== null) cellBg = 'bg-cell-error'
   else if (isSelected) cellBg = 'bg-cell-selected'
   else if (isMatching) cellBg = 'bg-cell-matching'
@@ -69,14 +69,16 @@ export const SudokuCell = memo(function SudokuCell({
           {value}
         </span>
       )}
-      {value === null && notes.length > 0 && (
+      {value === null && (
         <div className="grid grid-cols-3 w-full h-full p-[1px]">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
             <span
               key={n}
-              className="flex items-center justify-center text-[8px] sm:text-[9px] md:text-[10px] leading-none text-text-muted select-none"
+              className={`flex items-center justify-center text-[8px] sm:text-[9px] md:text-[10px] leading-none select-none ${
+                notes.includes(n) ? 'text-notes-text opacity-100' : 'opacity-0'
+              }`}
             >
-              {notes.includes(n) ? n : ''}
+              {n}
             </span>
           ))}
         </div>

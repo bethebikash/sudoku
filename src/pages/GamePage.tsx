@@ -12,21 +12,16 @@ import { GameInfo } from '../components/molecules/GameInfo'
 import { DifficultySelector } from '../components/molecules/DifficultySelector'
 import { StatsModal } from '../components/molecules/StatsModal'
 import { SettingsModal } from '../components/molecules/SettingsModal'
+import { HomeScreen } from '../components/HomeScreen'
 import { Modal } from '../components/atoms/Modal'
+import { Button } from '../components/atoms/Button'
 import { DIFFICULTY_CONFIG } from '../constants'
 import { persistGameState, clearPersistedGame } from '../store/gameHelpers'
 import { Confetti } from '../components/Confetti'
 
 function persistCurrentGame(elapsedMs: number) {
   const state = useGameStore.getState()
-  if (
-    !state.isPlaying &&
-    !state.isPaused &&
-    !state.isGameComplete &&
-    !state.isGameOver &&
-    !state.isSolved
-  )
-    return
+  if (!state.isActive) return
   persistGameState({
     board: state.board,
     solution: state.solution,
@@ -52,6 +47,7 @@ export function GamePage() {
   const isGameComplete = useGameStore((s) => s.isGameComplete)
   const isGameOver = useGameStore((s) => s.isGameOver)
   const isSolved = useGameStore((s) => s.isSolved)
+  const isActive = useGameStore((s) => s.isActive)
   const mistakes = useGameStore((s) => s.mistakes)
   const maxMistakes = useGameStore((s) => s.maxMistakes)
   const difficulty = useGameStore((s) => s.difficulty)
@@ -67,6 +63,8 @@ export function GamePage() {
   const setShowStatsModal = useUIStore((s) => s.setShowStatsModal)
   const showSettingsModal = useUIStore((s) => s.showSettingsModal)
   const setShowSettingsModal = useUIStore((s) => s.setShowSettingsModal)
+  const showExitConfirmModal = useUIStore((s) => s.showExitConfirmModal)
+  const setShowExitConfirmModal = useUIStore((s) => s.setShowExitConfirmModal)
 
   const timer = useGameTimer()
   useKeyboardNavigation()
@@ -114,7 +112,7 @@ export function GamePage() {
 
   useEffect(() => {
     doPersist()
-  }, [isPlaying, isPaused, isGameComplete, isGameOver, isSolved, mistakes, doPersist])
+  }, [isActive, isPlaying, isPaused, isGameComplete, isGameOver, isSolved, mistakes, doPersist])
 
   const handleNewGame = (diff: 'easy' | 'medium' | 'hard' | 'expert') => {
     setShowNewGameModal(false)
@@ -139,50 +137,72 @@ export function GamePage() {
     requestAnimationFrame(() => useGameStore.getState().startDailyChallenge())
   }
 
-  const hasGame = isPlaying || isGameComplete || isGameOver || isSolved
+  const handleExitToHome = () => {
+    timer.pause()
+    setShowExitConfirmModal(true)
+  }
+
+  const confirmExit = () => {
+    const currentElapsedMs = (timer.minutes * 60 + timer.seconds) * 1000
+    persistCurrentGame(currentElapsedMs)
+    useGameStore.getState().goIdle()
+    timer.reset()
+    setShowExitConfirmModal(false)
+  }
+
+  const handleContinueGame = () => {
+    const data = useGameStore.getState().restoreGame()
+    if (data && data.elapsedMs > 0) {
+      timer.reset()
+    }
+  }
 
   return (
     <div className="min-h-dvh bg-surface-dim">
       <Confetti active={isGameComplete} />
       <div className="w-full max-w-lg mx-auto px-4 sm:px-6 pb-8">
         <Header
+          isPlaying={isActive}
+          onHomeClick={handleExitToHome}
           onStatsClick={() => setShowStatsModal(true)}
           onSettingsClick={() => setShowSettingsModal(true)}
         />
 
-        <div className="flex flex-col gap-5">
-          <GameInfo
-            mistakes={mistakes}
-            maxMistakes={maxMistakes}
-            timerFormatted={timer.formatted}
+        {!isActive && (
+          <HomeScreen
+            onNewGame={() => setShowNewGameModal(true)}
+            onDailyChallenge={handleDailyChallenge}
+            onContinue={handleContinueGame}
           />
+        )}
 
-          <div className="relative">
-            <Board />
-            {isPaused && (
-              <div className="absolute inset-0 bg-surface/90 backdrop-blur-sm flex items-center justify-center z-20 animate-fade-in">
-                <div className="text-center">
-                  <p className="text-lg font-semibold text-text-primary mb-1">Game Paused</p>
-                  <p className="text-sm text-text-muted">Press Resume to continue</p>
+        {isActive && (
+          <div className="flex flex-col gap-5">
+            <GameInfo
+              mistakes={mistakes}
+              maxMistakes={maxMistakes}
+              timerFormatted={timer.formatted}
+            />
+
+            <div className="relative">
+              <Board />
+              {isPaused && (
+                <div className="absolute inset-0 bg-surface/90 backdrop-blur-sm flex items-center justify-center z-20 animate-fade-in">
+                  <div className="text-center">
+                    <p className="text-lg font-semibold text-text-primary mb-1">Game Paused</p>
+                    <p className="text-sm text-text-muted">Press Resume to continue</p>
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
 
-          {hasGame && (
             <div className="animate-slide-up">
               <NumberPad />
             </div>
-          )}
 
-          <GameControls onRestart={handleRestart} onDailyChallenge={handleDailyChallenge} />
-
-          {!hasGame && !showNewGameModal && (
-            <div className="text-center py-6 animate-slide-up">
-              <p className="text-text-muted text-sm">Tap New Game to start playing</p>
-            </div>
-          )}
-        </div>
+            <GameControls onRestart={handleRestart} onDailyChallenge={handleDailyChallenge} />
+          </div>
+        )}
 
         <footer className="pt-8 pb-4 text-center">
           <p className="text-xs text-text-muted">Sudoku</p>
@@ -193,28 +213,39 @@ export function GamePage() {
         <DifficultySelector onSelect={handleNewGame} />
       </Modal>
 
+      <Modal isOpen={showExitConfirmModal} onClose={() => setShowExitConfirmModal(false)}>
+        <div className="flex flex-col items-center gap-4">
+          <h2 className="text-xl font-bold text-text-primary">Quit Game?</h2>
+          <p className="text-sm text-text-secondary text-center">
+            Your progress will be saved. You can continue later from the home screen.
+          </p>
+          <div className="flex gap-3 mt-2">
+            <Button variant="primary" onClick={confirmExit}>
+              Quit to Home
+            </Button>
+            <Button variant="secondary" onClick={() => setShowExitConfirmModal(false)}>
+              Keep Playing
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
       <Modal isOpen={showGameOverModal} onClose={() => setShowGameOverModal(false)}>
         <div className="flex flex-col items-center gap-4">
           <div className="w-16 h-16 rounded-full bg-error-light flex items-center justify-center">
-            <span className="text-3xl">💀</span>
+            <span className="text-3xl">&#x1F480;</span>
           </div>
           <h2 className="text-xl font-bold text-text-primary">Game Over</h2>
           <p className="text-sm text-text-secondary text-center">
             You made {maxMistakes} mistakes. Better luck next time!
           </p>
           <div className="flex gap-3 mt-2">
-            <button
-              onClick={handleRestart}
-              className="px-5 py-2.5 bg-primary text-white rounded-lg font-medium hover:bg-primary-dark transition-colors"
-            >
+            <Button variant="primary" onClick={handleRestart}>
               Try Again
-            </button>
-            <button
-              onClick={() => handleNewGame(difficulty)}
-              className="px-5 py-2.5 bg-surface-dark text-text-primary rounded-lg font-medium border border-border hover:bg-border transition-colors"
-            >
+            </Button>
+            <Button variant="secondary" onClick={() => handleNewGame(difficulty)}>
               New Game
-            </button>
+            </Button>
           </div>
         </div>
       </Modal>
@@ -222,7 +253,7 @@ export function GamePage() {
       <Modal isOpen={showSuccessModal} onClose={() => setShowSuccessModal(false)}>
         <div className="flex flex-col items-center gap-4">
           <div className="w-16 h-16 rounded-full bg-success-light flex items-center justify-center">
-            <span className="text-3xl">🎉</span>
+            <span className="text-3xl">&#x1F389;</span>
           </div>
           <h2 className="text-xl font-bold text-text-primary">Congratulations!</h2>
           <div className="text-sm text-text-secondary text-center space-y-1">
@@ -239,21 +270,18 @@ export function GamePage() {
             </p>
           </div>
           <div className="flex gap-3 mt-2">
-            <button
-              onClick={() => handleNewGame(difficulty)}
-              className="px-5 py-2.5 bg-primary text-white rounded-lg font-medium hover:bg-primary-dark transition-colors"
-            >
+            <Button variant="primary" onClick={() => handleNewGame(difficulty)}>
               Play Again
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="secondary"
               onClick={() => {
                 setShowSuccessModal(false)
                 setShowNewGameModal(true)
               }}
-              className="px-5 py-2.5 bg-surface-dark text-text-primary rounded-lg font-medium border border-border hover:bg-border transition-colors"
             >
               Change Difficulty
-            </button>
+            </Button>
           </div>
         </div>
       </Modal>
