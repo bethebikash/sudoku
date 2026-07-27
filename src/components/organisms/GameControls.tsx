@@ -38,6 +38,7 @@ export const GameControls = memo(function GameControls({
   const redo = useGameStore((s) => s.redo)
   const giveHint = useGameStore((s) => s.giveHint)
   const hintsUsed = useGameStore((s) => s.hintsUsed)
+  const maxHints = useGameStore((s) => s.maxHints)
   const historyIndex = useGameStore((s) => s.historyIndex)
   const history = useGameStore((s) => s.history)
   const setShowNewGameModal = useUIStore((s) => s.setShowNewGameModal)
@@ -45,6 +46,8 @@ export const GameControls = memo(function GameControls({
   const isActive = isPlaying || isPaused
   const canUndo = historyIndex >= 0 && !isGameComplete && !isGameOver
   const canRedo = historyIndex < history.length - 1 && !isGameComplete && !isGameOver
+  const hintsRemaining = maxHints - hintsUsed
+  const canUseHint = hintsRemaining > 0 && !isGameComplete && !isGameOver && !isPaused
 
   return (
     <div
@@ -93,9 +96,17 @@ export const GameControls = memo(function GameControls({
             <PenLine className="w-4 h-4" />
             Notes
           </Button>
-          <Button variant="ghost" onClick={giveHint} aria-label={`Use hint (${hintsUsed} used)`}>
+          <Button
+            variant="ghost"
+            onClick={giveHint}
+            disabled={!canUseHint}
+            aria-label={`Use hint (${hintsRemaining} of ${maxHints} remaining)`}
+          >
             <Sparkles className="w-4 h-4" />
             Hint
+            <span className="ml-1 text-xs opacity-75">
+              ({maxHints === 0 ? '∞' : hintsRemaining})
+            </span>
           </Button>
           <Button variant="ghost" onClick={undo} disabled={!canUndo} aria-label="Undo last move">
             <Undo2 className="w-4 h-4" />

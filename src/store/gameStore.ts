@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import type { Difficulty, GameState, Position } from '../types/sudoku'
 import { generatePuzzle, getDailySeed } from '../algorithms/generator'
 import { isBoardComplete } from '../algorithms/validator'
-import { MAX_MISTAKES } from '../constants'
+import { MAX_MISTAKES, MAX_HINTS } from '../constants'
 import {
   puzzleToBoard,
   removeNoteFromPeers,
@@ -55,6 +55,16 @@ function readAutoRemoveNotesSetting(): boolean {
   }
 }
 
+function readMaxHintsSetting(): number {
+  try {
+    const settings = JSON.parse(localStorage.getItem('sudoku-settings') ?? '{}')
+    if (settings.maxHints !== undefined) return settings.maxHints
+  } catch {
+    /* ignore */
+  }
+  return MAX_HINTS
+}
+
 export const useGameStore = create<GameStore>((set, get) => ({
   board: [],
   solution: [],
@@ -62,6 +72,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   difficulty: 'easy',
   mistakes: 0,
   maxMistakes: MAX_MISTAKES,
+  maxHints: MAX_HINTS,
   isActive: false,
   isGameComplete: false,
   isGameOver: false,
@@ -85,6 +96,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       difficulty,
       mistakes: 0,
       maxMistakes: readMaxMistakesSetting(),
+      maxHints: readMaxHintsSetting(),
       isActive: true,
       isGameComplete: false,
       isGameOver: false,
@@ -111,6 +123,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       difficulty: 'medium',
       mistakes: 0,
       maxMistakes: readMaxMistakesSetting(),
+      maxHints: readMaxHintsSetting(),
       isActive: true,
       isGameComplete: false,
       isGameOver: false,
@@ -315,8 +328,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
       history,
       historyIndex,
       hintsUsed,
+      maxHints,
     } = get()
     if (isGameComplete || isGameOver || isPaused) return
+    if (hintsUsed >= maxHints) return
 
     const emptyCells: { row: number; col: number }[] = []
     for (let r = 0; r < 9; r++) {
@@ -400,6 +415,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       difficulty: data.difficulty,
       mistakes: data.mistakes,
       maxMistakes: data.maxMistakes,
+      maxHints: readMaxHintsSetting(),
       isActive: true,
       isGameComplete: data.isGameComplete,
       isGameOver: data.isGameOver,

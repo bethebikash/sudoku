@@ -1,7 +1,9 @@
 import { create } from 'zustand'
+import { MAX_HINTS } from '../constants'
 
 interface Settings {
   maxMistakes: number
+  maxHints: number
   autoRemoveNotes: boolean
   showTimer: boolean
 }
@@ -13,6 +15,7 @@ interface SettingsState extends Settings {
 
 const DEFAULTS: Settings = {
   maxMistakes: 3,
+  maxHints: MAX_HINTS,
   autoRemoveNotes: true,
   showTimer: true,
 }
