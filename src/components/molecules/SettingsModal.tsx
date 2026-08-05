@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import { Settings, RotateCcw, Lock } from 'lucide-react'
 import { useSettingsStore } from '../../store/settingsStore'
+import type { HighlightMode } from '../../store/settingsStore'
 
 interface SettingsModalProps {
   isOpen: boolean
@@ -17,8 +18,15 @@ export const SettingsModal = memo(function SettingsModal({
   const maxHints = useSettingsStore((s) => s.maxHints)
   const autoRemoveNotes = useSettingsStore((s) => s.autoRemoveNotes)
   const showTimer = useSettingsStore((s) => s.showTimer)
+  const highlightMode = useSettingsStore((s) => s.highlightMode)
   const updateSettings = useSettingsStore((s) => s.updateSettings)
   const resetSettings = useSettingsStore((s) => s.resetSettings)
+
+  const highlightOptions: { value: HighlightMode; label: string }[] = [
+    { value: 'number', label: 'Numbers' },
+    { value: 'basic', label: 'Row & Column' },
+    { value: 'full', label: 'Full' },
+  ]
 
   if (!isOpen) return null
 
@@ -130,6 +138,28 @@ export const SettingsModal = memo(function SettingsModal({
                 }`}
               />
             </button>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-text-primary mb-1.5">
+              Highlight Mode
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {highlightOptions.map((option) => (
+                <button
+                  key={option.value}
+                  onClick={() => !isActive && updateSettings({ highlightMode: option.value })}
+                  disabled={isActive}
+                  className={`py-2 rounded-lg text-xs font-medium border transition-colors ${
+                    highlightMode === option.value
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-surface-dark text-text-primary border-border hover:bg-border'
+                  } ${isActive ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 

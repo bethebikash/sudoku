@@ -62,7 +62,7 @@ export const SudokuCell = memo(function SudokuCell({
           className={`
             select-none text-base sm:text-lg md:text-xl leading-none
             ${isError ? 'text-error font-semibold' : ''}
-            ${!isGiven && !isError ? 'text-primary font-semibold' : ''}
+            ${!isGiven && !isError ? 'text-primary font-bold' : ''}
             ${isGiven ? 'text-text-primary font-bold' : ''}
           `}
         >

@@ -1,51 +1,69 @@
 import { memo, useMemo } from 'react'
 import { SudokuCell } from '../atoms/Cell'
 import { useGameStore } from '../../store/gameStore'
+import { useSettingsStore } from '../../store/settingsStore'
 import { BOARD_SIZE } from '../../constants'
 
 export const Board = memo(function Board() {
   const board = useGameStore((s) => s.board)
   const selectedCell = useGameStore((s) => s.selectedCell)
+  const highlightMode = useSettingsStore((s) => s.highlightMode)
 
-  const highlightedCells = useMemo(() => {
-    if (!selectedCell) return new Set<string>()
-    const set = new Set<string>()
-    const { row, col } = selectedCell
-
-    for (let c = 0; c < BOARD_SIZE; c++) {
-      set.add(`${row}-${c}`)
-    }
-    for (let r = 0; r < BOARD_SIZE; r++) {
-      set.add(`${r}-${col}`)
-    }
-
-    const boxStartRow = Math.floor(row / 3) * 3
-    const boxStartCol = Math.floor(col / 3) * 3
-    for (let r = boxStartRow; r < boxStartRow + 3; r++) {
-      for (let c = boxStartCol; c < boxStartCol + 3; c++) {
-        set.add(`${r}-${c}`)
-      }
-    }
-
-    return set
-  }, [selectedCell])
-
-  const matchingValues = useMemo(() => {
-    if (!selectedCell) return new Set<string>()
+  const matchingCells = useMemo(() => {
+    if (!selectedCell) return []
     const selectedCellData = board[selectedCell.row]?.[selectedCell.col]
-    if (!selectedCellData?.value) return new Set<string>()
+    if (!selectedCellData?.value) return []
 
     const value = selectedCellData.value
-    const set = new Set<string>()
+    const cells: { row: number; col: number }[] = []
     for (let r = 0; r < BOARD_SIZE; r++) {
       for (let c = 0; c < BOARD_SIZE; c++) {
         if (board[r]?.[c]?.value === value) {
+          cells.push({ row: r, col: c })
+        }
+      }
+    }
+    return cells
+  }, [selectedCell, board])
+
+  const matchingValues = useMemo(
+    () => new Set(matchingCells.map(({ row, col }) => `${row}-${col}`)),
+    [matchingCells],
+  )
+
+  const highlightedCells = useMemo(() => {
+    const set = new Set<string>()
+    if (highlightMode === 'number') return set
+
+    if (highlightMode === 'basic') {
+      if (!selectedCell) return set
+      for (let c = 0; c < BOARD_SIZE; c++) {
+        set.add(`${selectedCell.row}-${c}`)
+      }
+      for (let r = 0; r < BOARD_SIZE; r++) {
+        set.add(`${r}-${selectedCell.col}`)
+      }
+      return set
+    }
+
+    for (const { row, col } of matchingCells) {
+      for (let c = 0; c < BOARD_SIZE; c++) {
+        set.add(`${row}-${c}`)
+      }
+      for (let r = 0; r < BOARD_SIZE; r++) {
+        set.add(`${r}-${col}`)
+      }
+
+      const boxStartRow = Math.floor(row / 3) * 3
+      const boxStartCol = Math.floor(col / 3) * 3
+      for (let r = boxStartRow; r < boxStartRow + 3; r++) {
+        for (let c = boxStartCol; c < boxStartCol + 3; c++) {
           set.add(`${r}-${c}`)
         }
       }
     }
     return set
-  }, [selectedCell, board])
+  }, [matchingCells, highlightMode, selectedCell])
 
   if (board.length === 0) {
     return (
@@ -87,10 +105,10 @@ export const Board = memo(function Board() {
 
   return (
     <div className="max-w-[468px] mx-auto animate-fade-in">
-      <div className="bg-board-border p-[2px] shadow-lg" role="grid" aria-label="Sudoku board">
+      <div className="bg-box-border p-[2px] shadow-lg" role="grid" aria-label="Sudoku board">
         <div className="grid grid-cols-3 gap-[2px]">
           {boxes.map((boxCells, i) => (
-            <div key={i} className="grid grid-cols-3 gap-[1px] bg-board-border">
+            <div key={i} className="grid grid-cols-3 gap-[1px] bg-cell-border">
               {boxCells}
             </div>
           ))}

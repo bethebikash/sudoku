@@ -1,11 +1,14 @@
 import { create } from 'zustand'
 import { MAX_HINTS } from '../constants'
 
+export type HighlightMode = 'number' | 'basic' | 'full'
+
 interface Settings {
   maxMistakes: number
   maxHints: number
   autoRemoveNotes: boolean
   showTimer: boolean
+  highlightMode: HighlightMode
 }
 
 interface SettingsState extends Settings {
@@ -18,6 +21,7 @@ const DEFAULTS: Settings = {
   maxHints: MAX_HINTS,
   autoRemoveNotes: true,
   showTimer: true,
+  highlightMode: 'full',
 }
 
 function loadSettings(): Partial<Settings> {
