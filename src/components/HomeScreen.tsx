@@ -1,5 +1,5 @@
 import { memo, useState, useEffect } from 'react'
-import { Play, CalendarDays, RotateCcw, Grid3X3 } from 'lucide-react'
+import { Play, CalendarDays, RotateCcw, Grid3X3, ScanLine } from 'lucide-react'
 import { useStatsStore } from '../store/statsStore'
 import { Button } from './atoms/Button'
 
@@ -7,12 +7,14 @@ interface HomeScreenProps {
   onNewGame: () => void
   onDailyChallenge: () => void
   onContinue: () => void
+  onScanSolve: () => void
 }
 
 export const HomeScreen = memo(function HomeScreen({
   onNewGame,
   onDailyChallenge,
   onContinue,
+  onScanSolve,
 }: HomeScreenProps) {
   const totalPlayed = useStatsStore((s) => s.totalPlayed)
   const totalWon = useStatsStore((s) => s.totalWon)
@@ -55,13 +57,17 @@ export const HomeScreen = memo(function HomeScreen({
           <CalendarDays className="w-5 h-5" />
           Daily Challenge
         </Button>
+        <Button
+          variant="secondary"
+          size="lg"
+          onClick={onScanSolve}
+          className="w-full justify-center"
+        >
+          <ScanLine className="w-5 h-5" />
+          Scan &amp; Solve
+        </Button>
         {hasSavedGame && (
-          <Button
-            variant="ghost"
-            size="lg"
-            onClick={onContinue}
-            className="w-full justify-center"
-          >
+          <Button variant="ghost" size="lg" onClick={onContinue} className="w-full justify-center">
             <RotateCcw className="w-5 h-5" />
             Continue
           </Button>

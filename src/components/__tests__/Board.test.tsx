@@ -49,7 +49,9 @@ describe('Board highlighting modes', () => {
 
     for (const m of anchor.matching) {
       const bg = getCellClass(m.row + 1, m.col + 1)
-      expect(bg).toBe(m.row === anchor.row && m.col === anchor.col ? 'bg-cell-selected' : 'bg-cell-matching')
+      expect(bg).toBe(
+        m.row === anchor.row && m.col === anchor.col ? 'bg-cell-selected' : 'bg-cell-matching',
+      )
     }
 
     const rowColBg = getCellClass(anchor.row + 1, anchor.col === 0 ? 2 : anchor.col)
@@ -63,7 +65,9 @@ describe('Board highlighting modes', () => {
 
     for (const m of anchor.matching) {
       const bg = getCellClass(m.row + 1, m.col + 1)
-      expect(bg).toBe(m.row === anchor.row && m.col === anchor.col ? 'bg-cell-selected' : 'bg-cell-matching')
+      expect(bg).toBe(
+        m.row === anchor.row && m.col === anchor.col ? 'bg-cell-selected' : 'bg-cell-matching',
+      )
     }
 
     const inRow = (anchor.col + 3) % 9
@@ -85,7 +89,9 @@ describe('Board highlighting modes', () => {
 
     for (const m of anchor.matching) {
       const bg = getCellClass(m.row + 1, m.col + 1)
-      expect(bg).toBe(m.row === anchor.row && m.col === anchor.col ? 'bg-cell-selected' : 'bg-cell-matching')
+      expect(bg).toBe(
+        m.row === anchor.row && m.col === anchor.col ? 'bg-cell-selected' : 'bg-cell-matching',
+      )
     }
 
     const anchorCover = new Set<string>()

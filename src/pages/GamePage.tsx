@@ -15,6 +15,7 @@ import { SettingsModal } from '../components/molecules/SettingsModal'
 import { HomeScreen } from '../components/HomeScreen'
 import { Modal } from '../components/atoms/Modal'
 import { Button } from '../components/atoms/Button'
+import { OcrSolverModal } from '../components/organisms/OcrSolverModal'
 import { DIFFICULTY_CONFIG } from '../constants'
 import { persistGameState, clearPersistedGame } from '../store/gameHelpers'
 import { Confetti } from '../components/Confetti'
@@ -65,6 +66,8 @@ export function GamePage() {
   const setShowSettingsModal = useUIStore((s) => s.setShowSettingsModal)
   const showExitConfirmModal = useUIStore((s) => s.showExitConfirmModal)
   const setShowExitConfirmModal = useUIStore((s) => s.setShowExitConfirmModal)
+  const showOcrSolver = useUIStore((s) => s.showOcrSolver)
+  const setShowOcrSolver = useUIStore((s) => s.setShowOcrSolver)
 
   const timer = useGameTimer()
   useKeyboardNavigation()
@@ -173,6 +176,7 @@ export function GamePage() {
             onNewGame={() => setShowNewGameModal(true)}
             onDailyChallenge={handleDailyChallenge}
             onContinue={handleContinueGame}
+            onScanSolve={() => setShowOcrSolver(true)}
           />
         )}
 
@@ -292,6 +296,7 @@ export function GamePage() {
         onClose={() => setShowSettingsModal(false)}
         isActive={isActive}
       />
+      {showOcrSolver && <OcrSolverModal onClose={() => setShowOcrSolver(false)} />}
     </div>
   )
 }
